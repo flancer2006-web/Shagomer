@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статистика - Шагомер</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <h1>Статистика шагов</h1>
+            </div>
+            <nav class="navigation">
+                <a href="{{ url_for('dashboard') }}" class="nav-link">Главная</a>
+                <a href="{{ url_for('user_profile') }}" class="nav-link">Профиль</a>
+                <a href="{{ url_for('history') }}" class="nav-link">История</a>
+                <a href="{{ url_for('achievements') }}" class="nav-link">Достижения</a>
+                <a href="{{ url_for('logout') }}" class="nav-link">Выйти</a>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <div class="stats-card">
+                <h2>Среднее количество шагов за {{ period }}</h2>
+                
+                <div class="average-display">
+                    <div class="average-number">{{ avg_steps }}</div>
+                    <div class="average-label">шагов в день</div>
+                </div>
+                
+                <div class="period-navigation">
+                    <h3>Другие периоды:</h3>
+                    <div class="period-links">
+                        {% if period_type == 'week' %}
+                            <a href="{{ url_for('week_stats_n', n=1) }}">1 неделя назад</a>
+                            <a href="{{ url_for('week_stats_n', n=2) }}">2 недели назад</a>
+                            <a href="{{ url_for('week_stats_n', n=3) }}">3 недели назад</a>
+                            <a href="{{ url_for('week_stats_n', n=4) }}">4 недели назад</a>
+                        {% elif period_type == 'month' %}
+                            <a href="{{ url_for('month_stats_n', n=1) }}">1 месяц назад</a>
+                            <a href="{{ url_for('month_stats_n', n=2) }}">2 месяца назад</a>
+                            <a href="{{ url_for('month_stats_n', n=3) }}">3 месяца назад</a>
+                            <a href="{{ url_for('month_stats_n', n=6) }}">6 месяцев назад</a>
+                        {% elif period_type == 'quarter' %}
+                            <a href="{{ url_for('quarter_stats_n', n=1) }}">1 квартал назад</a>
+                            <a href="{{ url_for('quarter_stats_n', n=2) }}">2 квартала назад</a>
+                            <a href="{{ url_for('quarter_stats_n', n=3) }}">3 квартала назад</a>
+                            <a href="{{ url_for('quarter_stats_n', n=4) }}">4 квартала назад</a>
+                        {% elif period_type == 'year' %}
+                            <a href="{{ url_for('year_stats_n', n=1) }}">1 год назад</a>
+                            <a href="{{ url_for('year_stats_n', n=2) }}">2 года назад</a>
+                            <a href="{{ url_for('year_stats_n', n=3) }}">3 года назад</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль - Шагомер</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <h1>Профиль пользователя</h1>
+            </div>
+            <nav class="navigation">
+                <a href="{{ url_for('dashboard') }}" class="nav-link">Главная</a>
+                <a href="{{ url_for('user_profile') }}" class="nav-link active">Профиль</a>
+                <a href="{{ url_for('history') }}" class="nav-link">История</a>
+                <a href="{{ url_for('achievements') }}" class="nav-link">Достижения</a>
+                <a href="{{ url_for('logout') }}" class="nav-link">Выйти</a>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <h2>Информация о пользователе</h2>
+                </div>
+                
+                <div class="profile-info">
+                    <div class="info-item">
+                        <span class="info-label">Имя пользователя:</span>
+                        <span class="info-value">{{ user.username }}</span>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value">{{ user.email }}</span>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Дата регистрации:</span>
+                        <span class="info-value">{{ user.created_at }}</span>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Шагов сегодня:</span>
+                        <span class="info-value">{{ today_steps }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-links">
+                <h3>Статистика</h3>
+                <div class="links-grid">
+                    <a href="{{ url_for('week_stats') }}" class="stat-link">
+                        <span>Текущая неделя</span>
+                    </a>
+                    <a href="{{ url_for('month_stats') }}" class="stat-link">
+                        <span>Текущий месяц</span>
+                    </a>
+                    <a href="{{ url_for('quarter_stats') }}" class="stat-link">
+                        <span>Текущий квартал</span>
+                    </a>
+                    <a href="{{ url_for('year_stats') }}" class="stat-link">
+                        <span>Текущий год</span>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

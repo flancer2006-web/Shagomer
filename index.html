@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная - Шагомер</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <h1>Шагомер</h1>
+                <p class="tagline">Добро пожаловать, {{ user.username }}!</p>
+            </div>
+            <nav class="navigation">
+                <a href="{{ url_for('dashboard') }}" class="nav-link active">Главная</a>
+                <a href="{{ url_for('user_profile') }}" class="nav-link">Профиль</a>
+                <a href="{{ url_for('logout') }}" class="nav-link">Выйти</a>
+            </nav>
+        </header>
+
+        <!-- Остальной контент остается таким же, как в вашем предыдущем index.html -->
+        <!-- Просто добавлены ссылки на профиль и кнопка выхода -->
+
+        <main class="main-content">
+            <!-- Приветствие -->
+            <section class="welcome-section">
+                <h2>Добро пожаловать, {{ user.username }}!</h2>
+                <p>Отслеживайте вашу ежедневную активность и достигайте новых целей</p>
+            </section>
+
+            <!-- Остальной контент без изменений -->
+            <section class="counter-section">
+                <div class="counter-card">
+                    <div class="counter-header">
+                        <h3>Сегодняшняя активность</h3>
+                        <span class="date" id="currentDate"></span>
+                    </div>
+                    
+                    <div class="counter-display">
+                        <div class="steps-circle">
+                            <div class="steps-number" id="stepCount">{{ steps }}</div>
+                            <div class="steps-label">шагов</div>
+                        </div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-labels">
+                                <span>0</span>
+                                <span>Цель: 10,000</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="controls-section">
+                <h3>Быстрые действия</h3>
+                
+                <div class="controls-grid">
+                    <button class="control-btn primary" onclick="addStep()">
+                        <span class="btn-text">+1 Шаг</span>
+                    </button>
+                    
+                    <button class="control-btn secondary" onclick="addSteps(10)">
+                        <span class="btn-text">+10 Шагов</span>
+                    </button>
+                    
+                    <button class="control-btn accent" onclick="addSteps(100)">
+                        <span class="btn-text">+100 Шагов</span>
+                    </button>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn reset" onclick="resetSteps()">
+                        Сбросить счетчик
+                    </button>
+                    
+                    <button class="action-btn refresh" onclick="refreshStats()">
+                        Обновить статистику
+                    </button>
+                </div>
+            </section>
+
+            <section class="quick-stats">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="todaySteps">{{ steps }}</div>
+                        <div class="stat-label">Сегодня</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-value" id="weekSteps">0</div>
+                        <div class="stat-label">За неделю</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-value">{{ (steps / 100 * 100)|round|int }}%</div>
+                        <div class="stat-label">Прогресс цели</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2025 Шагомер. Только Вперёд!</p>
+        </footer>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // JavaScript код остается таким же как в вашем предыдущем index.html
+        function updateProgressRing(steps) {
+            const maxSteps = 10000;
+            const progress = Math.min(steps / maxSteps, 1);
+            const progressFill = document.getElementById('progressFill');
+            
+            progressFill.style.width = `${progress * 100}%`;
+            
+            if (progress >= 1) {
+                progressFill.style.background = 'linear-gradient(90deg, #10b981, #34d399)';
+            } else if (progress >= 0.7) {
+                progressFill.style.background = 'linear-gradient(90deg, #3b82f6, #60a5fa)';
+            } else {
+                progressFill.style.background = 'linear-gradient(90deg, #ef4444, #f97316)';
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.innerHTML = `<div class="notification-content">${message}</div>`;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        async function addStep() {
+    try {
+        const response = await fetch('/add_step', { 
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        const data = await response.json();
+        
+        if (data.error) {
+            showNotification(data.message, 'error');
+        } else {
+            updateDisplay(data.steps);
+            showNotification(data.message, 'success');
+        }
+    } catch (error) {
+        showNotification('Ошибка при добавлении шага', 'error');
+        console.error('Error:', error);
+    }
+}
+
+async function addSteps(count) {
+    try {
+        const response = await fetch('/add_steps', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json' 
+            },
+            body: JSON.stringify({ steps: count })
+        });
+        const data = await response.json();
+        
+        if (data.error) {
+            showNotification(data.message, 'error');
+        } else {
+            updateDisplay(data.steps);
+            showNotification(data.message, 'success');
+        }
+    } catch (error) {
+        showNotification('Ошибка при добавлении шагов', 'error');
+        console.error('Error:', error);
+    }
+}
+
+        async function resetSteps() {
+            if(confirm('Вы уверены, что хотите сбросить счетчик шагов?')) {
+                try {
+                    const response = await fetch('/reset_steps', { method: 'POST' });
+                    const data = await response.json();
+                    
+                    updateDisplay(data.steps);
+                    showNotification(data.message, 'warning');
+                } catch (error) {
+                    showNotification('Ошибка при сбросе', 'error');
+                }
+            }
+        }
+
+        async function refreshStats() {
+            try {
+                const response = await fetch('/get_stats');
+                const data = await response.json();
+                
+                updateDisplay(data.today);
+                showNotification('Статистика обновлена!', 'info');
+            } catch (error) {
+                showNotification('Ошибка при обновлении', 'error');
+            }
+        }
+
+        function updateDisplay(steps) {
+            document.getElementById('stepCount').textContent = steps;
+            document.getElementById('todaySteps').textContent = steps;
+            updateProgressRing(steps);
+        }
+
+        async function loadWeeklyStats() {
+            try {
+                const response = await fetch('/get_stats');
+                const data = await response.json();
+                
+                const weekTotal = data.weekly.reduce((sum, day) => sum + day.steps, 0);
+                document.getElementById('weekSteps').textContent = weekTotal;
+            } catch (error) {
+                console.error('Ошибка загрузки статистики:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgressRing({{ steps }});
+            loadWeeklyStats();
+            
+            const now = new Date();
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('ru-RU', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        });
+    </script>
+</body>
+</html>
